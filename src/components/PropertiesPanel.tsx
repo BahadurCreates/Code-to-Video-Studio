@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { LuCopy, LuSlidersHorizontal, LuTrash2 } from 'react-icons/lu';
 import Scrubber from '@/components/Scrubber';
 import type {
   AnimationType,
@@ -29,7 +30,9 @@ export default function PropertiesPanel({
   return (
     <aside className="right-panel">
       <div className="section-header">
-        <h3>🎛️ Properties</h3>
+        <h3>
+          <LuSlidersHorizontal size={13} color="#a5b4fc" /> Properties
+        </h3>
         {clip && (
           <div className="header-mini-actions">
             <button
@@ -38,14 +41,14 @@ export default function PropertiesPanel({
               title="Duplicate Clip"
               onClick={onDuplicate}
             >
-              Duplicate
+              <LuCopy size={12} /> Duplicate
             </button>
             <button
               id="deleteSelectedClipBtn"
               className="btn-text danger"
               onClick={onDelete}
             >
-              Delete
+              <LuTrash2 size={12} /> Delete
             </button>
           </div>
         )}

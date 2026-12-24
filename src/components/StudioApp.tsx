@@ -5,6 +5,7 @@ import LeftPanel from '@/components/LeftPanel';
 import {
   AssetPreviewModal,
   ExportModal,
+  MusicGeneratorModal,
   ProjectsModal,
   Toast,
   type ExportOptions,
@@ -15,11 +16,13 @@ import TimelinePanel from '@/components/TimelinePanel';
 import TopToolbar from '@/components/TopToolbar';
 import {
   autoFixCode,
+  extractMusicRequest,
   generateAIInstructions,
   SAMPLE_STARTER_CODE,
   validateCode,
 } from '@/lib/api-validator';
 import { exportVideo } from '@/lib/exporter';
+import { generateThemeMusic, type GeneratedMusicResult } from '@/lib/music-generator';
 import {
   decodeAudioAsset,
   renderFrame,
@@ -248,6 +251,7 @@ export default function StudioApp() {
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [projectsList, setProjectsList] = useState<ProjectRecord[]>([]);
   const [exportOpen, setExportOpen] = useState(false);
+  const [musicModalOpen, setMusicModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState('Preparing...');
   const [exportPercent, setExportPercent] = useState(0);
@@ -770,6 +774,53 @@ export default function StudioApp() {
     showToast(`Generated "${genAsset.name}" in Generated Assets.`);
   };
 
+  const handleApplyGeneratedMusic = (result: GeneratedMusicResult) => {
+    const ownedUrl = URL.createObjectURL(result.blob);
+    const assetId = 'music_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+    const newAsset: ImportedAsset = {
+      id: assetId,
+      name: result.name,
+      type: 'audio',
+      mimeType: 'audio/wav',
+      blob: result.blob,
+      objectUrl: ownedUrl,
+      audioBuffer: result.audioBuffer,
+      waveform: result.waveform,
+    };
+
+    const s = stateRef.current;
+    const startAt = Number(s.currentTime.toFixed(2));
+    const clipDur = Number(result.duration.toFixed(2));
+    const nextDuration =
+      startAt + clipDur > s.duration ? Math.ceil(startAt + clipDur) : s.duration;
+
+    const newClip: TimelineClip = {
+      id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      track: 'audio',
+      type: 'audio',
+      name: result.name,
+      assetId,
+      start: startAt,
+      duration: clipDur,
+      volume: 85,
+      fadeIn: 0.4,
+      fadeOut: 0.8,
+    };
+
+    mutateState(
+      (prev) => ({
+        ...prev,
+        duration: nextDuration,
+        importedAssets: [...prev.importedAssets, newAsset],
+        clips: [...prev.clips, newClip],
+        selectedClipId: newClip.id,
+      }),
+      true
+    );
+    syncCodeEditorForClip(newClip);
+    showToast(`Added "${result.name}" to Audio Track!`);
+  };
+
   const insertGeneratedAsset = (gen: GeneratedAsset) => {
     const s = stateRef.current;
     const res = getCanvasResolution(s.aspect);
@@ -802,6 +853,76 @@ export default function StudioApp() {
       true
     );
     syncCodeEditorForClip(clip);
+  };
+
+  const syncMusicForCodeClip = async (codeClip: TimelineClip, codeString: string) => {
+    const req = extractMusicRequest(codeString);
+    if (!req) return;
+
+    showToast(`Generating "${req.theme}" music for "${codeClip.name}"...`);
+    try {
+      const result = await generateThemeMusic(req.theme, {
+        bpm: req.bpm,
+        duration: Math.max(2, codeClip.duration),
+      });
+      const ownedUrl = URL.createObjectURL(result.blob);
+      const assetId = 'music_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      const newAsset: ImportedAsset = {
+        id: assetId,
+        name: result.name,
+        type: 'audio',
+        mimeType: 'audio/wav',
+        blob: result.blob,
+        objectUrl: ownedUrl,
+        audioBuffer: result.audioBuffer,
+        waveform: result.waveform,
+      };
+      const audioClip: TimelineClip = {
+        id: 'clip_audio_' + Date.now() + '_' + Math.random().toString(36).slice(2, 4),
+        track: 'audio',
+        type: 'audio',
+        name: result.name,
+        assetId,
+        sourceClipId: codeClip.id,
+        start: codeClip.start,
+        duration: codeClip.duration,
+        volume: req.volume !== undefined ? req.volume : 80,
+        fadeIn: req.fadeIn !== undefined ? req.fadeIn : 0.3,
+        fadeOut: req.fadeOut !== undefined ? req.fadeOut : 0.6,
+      };
+
+      mutateState((prev) => {
+        // Remove previous auto-generated music tied to this same code clip
+        const oldAudioClips = prev.clips.filter(
+          (c) => c.type === 'audio' && c.sourceClipId === codeClip.id
+        );
+        const oldAssetIds = new Set(oldAudioClips.map((c) => c.assetId));
+        prev.importedAssets
+          .filter((a) => oldAssetIds.has(a.id))
+          .forEach((a) => {
+            if (a.objectUrl) URL.revokeObjectURL(a.objectUrl);
+          });
+
+        return {
+          ...prev,
+          importedAssets: [
+            ...prev.importedAssets.filter((a) => !oldAssetIds.has(a.id)),
+            newAsset,
+          ],
+          clips: [
+            ...prev.clips.filter(
+              (c) => !(c.type === 'audio' && c.sourceClipId === codeClip.id)
+            ),
+            audioClip,
+          ],
+        };
+      }, true);
+      showToast(`Synced "${result.name}" to Audio Track!`);
+    } catch (err) {
+      showToast(
+        'Music generation failed: ' + (err instanceof Error ? err.message : String(err))
+      );
+    }
   };
 
   const createIndependentCodeClip = (codeString: string) => {
@@ -859,6 +980,7 @@ export default function StudioApp() {
     );
     syncCodeEditorForClip(newClip);
     showToast(`Created "${newClip.name}" (${newClip.duration}s) on timeline.`);
+    void syncMusicForCodeClip(newClip, codeString);
   };
 
   const applyCodeHandler = (forceCreateNew: boolean, overrideCode?: string) => {
@@ -892,6 +1014,7 @@ export default function StudioApp() {
         true
       );
       showToast(`Updated "${selected.name}".`);
+      void syncMusicForCodeClip(selected, rawCode);
     } else {
       createIndependentCodeClip(rawCode);
     }
@@ -1315,6 +1438,7 @@ export default function StudioApp() {
           onAddTextClip={addTextClip}
           onAddShapeClip={addShapeClip}
           onGenerateBadgeAsset={generateBadgeAsset}
+          onOpenMusicGenerator={() => setMusicModalOpen(true)}
           onInsertGenerated={insertGeneratedAsset}
           onDeleteGenerated={(index) =>
             mutateState(
@@ -1468,6 +1592,13 @@ export default function StudioApp() {
         exportError={exportError}
         onClose={() => setExportOpen(false)}
         onStartExport={(opts) => void handleStartExport(opts)}
+      />
+
+      <MusicGeneratorModal
+        open={musicModalOpen}
+        defaultDuration={activeDuration}
+        onClose={() => setMusicModalOpen(false)}
+        onApplyToTimeline={handleApplyGeneratedMusic}
       />
 
       <Toast message={toastMessage} />

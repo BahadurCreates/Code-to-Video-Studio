@@ -1,6 +1,18 @@
 'use client';
 
 import React from 'react';
+import {
+  LuCheck,
+  LuClapperboard,
+  LuDownload,
+  LuFolderOpen,
+  LuLoader,
+  LuPackage,
+  LuRedo2,
+  LuSave,
+  LuUndo2,
+  LuUpload,
+} from 'react-icons/lu';
 import type { AspectRatio } from '@/types/studio';
 
 interface TopToolbarProps {
@@ -49,7 +61,9 @@ export default function TopToolbar({
     <header className="top-toolbar">
       <div className="toolbar-left">
         <div className="brand">
-          <span className="brand-icon">🎬</span>
+          <span className="brand-icon">
+            <LuClapperboard size={16} />
+          </span>
           <span className="brand-title">Code2Video</span>
         </div>
         <input
@@ -61,6 +75,11 @@ export default function TopToolbar({
           onChange={(e) => onNameChange(e.target.value)}
         />
         <span id="saveStatusBadge" className={badgeClass}>
+          {saveStatus === 'saved' ? (
+            <LuCheck size={12} />
+          ) : (
+            <LuLoader size={12} />
+          )}
           {badgeLabel}
         </span>
       </div>
@@ -68,21 +87,21 @@ export default function TopToolbar({
       <div className="toolbar-center">
         <button
           id="undoBtn"
-          className="btn icon-btn"
+          className="btn secondary-btn small-btn"
           title="Undo (Ctrl+Z)"
           disabled={!canUndo}
           onClick={onUndo}
         >
-          ↩ Undo
+          <LuUndo2 size={14} /> Undo
         </button>
         <button
           id="redoBtn"
-          className="btn icon-btn"
+          className="btn secondary-btn small-btn"
           title="Redo (Ctrl+Y)"
           disabled={!canRedo}
           onClick={onRedo}
         >
-          ↪ Redo
+          <LuRedo2 size={14} /> Redo
         </button>
         <div className="divider-v" />
         <label htmlFor="aspectSelect" className="toolbar-label">
@@ -94,42 +113,42 @@ export default function TopToolbar({
           value={aspect}
           onChange={(e) => onAspectChange(e.target.value as AspectRatio)}
         >
-          <option value="16:9">📺 16:9 Landscape</option>
-          <option value="9:16">📱 9:16 Shorts/Reels</option>
+          <option value="16:9">16:9 Landscape</option>
+          <option value="9:16">9:16 Shorts / Reels</option>
         </select>
       </div>
 
       <div className="toolbar-right">
         <button
           id="projectsModalBtn"
-          className="btn secondary-btn"
+          className="btn secondary-btn small-btn"
           title="Open / Manage Projects"
           onClick={onOpenProjects}
         >
-          📂 Projects
+          <LuFolderOpen size={14} /> Projects
         </button>
         <button
           id="saveNowBtn"
-          className="btn secondary-btn"
+          className="btn secondary-btn small-btn"
           title="Save to IndexedDB (Ctrl+S)"
           onClick={onSaveNow}
         >
-          💾 Save
+          <LuSave size={14} /> Save
         </button>
         <button
           id="backupZipBtn"
-          className="btn secondary-btn"
+          className="btn secondary-btn small-btn"
           title="Download Editable Project ZIP"
           onClick={onBackupZip}
         >
-          📦 Backup ZIP
+          <LuPackage size={14} /> Backup
         </button>
         <label
           htmlFor="restoreZipInput"
-          className="btn secondary-btn"
+          className="btn secondary-btn small-btn"
           title="Restore Project from ZIP"
         >
-          📥 Restore
+          <LuUpload size={14} /> Restore
         </label>
         <input
           type="file"
@@ -142,8 +161,12 @@ export default function TopToolbar({
             e.target.value = '';
           }}
         />
-        <button id="openExportBtn" className="btn primary-btn" onClick={onOpenExport}>
-          🎥 Export Video
+        <button
+          id="openExportBtn"
+          className="btn primary-btn small-btn"
+          onClick={onOpenExport}
+        >
+          <LuDownload size={14} /> Export Video
         </button>
       </div>
     </header>

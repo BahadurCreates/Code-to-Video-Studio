@@ -4,7 +4,7 @@ export const BUILTIN_TEMPLATES: MotionTemplate[] = [
   {
     id: 'tpl_gaming_title',
     category: 'Gaming',
-    name: '🔥 Neon Gaming Title',
+    name: 'Neon Gaming Title',
     clips: [
       {
         type: 'motion',
@@ -44,7 +44,7 @@ export const BUILTIN_TEMPLATES: MotionTemplate[] = [
   {
     id: 'tpl_subscribe_cta',
     category: 'YouTube',
-    name: '🔔 Subscribe & Bell CTA',
+    name: 'Subscribe & Bell CTA',
     clips: [
       {
         type: 'motion',
@@ -64,7 +64,7 @@ export const BUILTIN_TEMPLATES: MotionTemplate[] = [
       {
         type: 'text',
         name: 'Subscribe Label',
-        text: '🔔 SUBSCRIBE NOW',
+        text: 'SUBSCRIBE NOW',
         x: 640,
         y: 580,
         width: 340,
@@ -84,7 +84,7 @@ export const BUILTIN_TEMPLATES: MotionTemplate[] = [
   {
     id: 'tpl_lower_third',
     category: 'Broadcast',
-    name: '🎙️ Speaker Lower Third',
+    name: 'Speaker Lower Third',
     clips: [
       {
         type: 'motion',
@@ -124,7 +124,7 @@ export const BUILTIN_TEMPLATES: MotionTemplate[] = [
   {
     id: 'tpl_cinematic_intro',
     category: 'Intro / Outro',
-    name: '🎬 Cinematic Intro Card',
+    name: 'Cinematic Intro Card',
     clips: [
       {
         type: 'motion',
@@ -164,7 +164,7 @@ export const BUILTIN_TEMPLATES: MotionTemplate[] = [
   {
     id: 'tpl_callout_badge',
     category: 'Callout',
-    name: '💡 Highlight Callout Badge',
+    name: 'Highlight Callout Badge',
     clips: [
       {
         type: 'motion',
@@ -204,7 +204,7 @@ export const BUILTIN_TEMPLATES: MotionTemplate[] = [
   {
     id: 'tpl_outro_thanks',
     category: 'Intro / Outro',
-    name: '👋 Thanks For Watching Outro',
+    name: 'Thanks For Watching Outro',
     clips: [
       {
         type: 'motion',

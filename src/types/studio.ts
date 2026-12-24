@@ -76,6 +76,7 @@ export interface TimelineClip {
   volume?: number;
   fadeIn?: number;
   fadeOut?: number;
+  sourceClipId?: string;
 }
 
 export interface MotionTemplate {
@@ -130,5 +131,6 @@ export interface RuntimeStudioAPI {
   addImage: (assetIndex: number, opts?: Record<string, unknown>) => void;
   addVideo: (assetIndex: number, opts?: Record<string, unknown>) => void;
   addAudio: (assetIndex: number, opts?: Record<string, unknown>) => void;
+  addMusic: (theme?: string, opts?: Record<string, unknown>) => void;
   setTransition: (type?: string, opts?: Record<string, unknown>) => void;
 }

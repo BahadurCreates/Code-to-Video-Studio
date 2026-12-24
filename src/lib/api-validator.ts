@@ -8,6 +8,7 @@ const SUPPORTED_METHODS = [
   'addVideo',
   'addShape',
   'addAudio',
+  'addMusic',
   'setTransition',
 ];
 
@@ -310,6 +311,19 @@ export function createRuntimeAPI(
       });
     },
 
+    addMusic(theme = 'lofi', rawOpts: Record<string, unknown> = {}) {
+      const opts = rawOpts as ScriptOptions & { bpm?: number };
+      generatedObjects.push({
+        id: opts.id || `ai_music_${generatedObjects.length}`,
+        type: 'music',
+        theme,
+        bpm: opts.bpm,
+        start: Number(opts.start) || 0,
+        duration: opts.duration !== undefined ? Number(opts.duration) : duration,
+        volume: opts.volume !== undefined ? Number(opts.volume) : 85,
+      });
+    },
+
     setTransition(type = 'crossfade', rawOpts: Record<string, unknown> = {}) {
       const opts = rawOpts as ScriptOptions;
       const start = Number(opts.start) || 0;
@@ -423,6 +437,49 @@ export function autoFixCode(code: string, assetCount: number): string {
   return fixed.trim();
 }
 
+export interface CodeMusicRequest {
+  theme: 'lofi' | 'synthwave' | 'gaming' | 'corporate' | 'cinematic' | 'minimal';
+  bpm?: number;
+  volume?: number;
+  fadeIn?: number;
+  fadeOut?: number;
+}
+
+const VALID_MUSIC_THEMES = new Set([
+  'lofi',
+  'synthwave',
+  'gaming',
+  'corporate',
+  'cinematic',
+  'minimal',
+]);
+
+/**
+ * Extracts a `studio.addMusic('theme', { ... })` declaration from a code clip
+ * so applying the clip automatically synthesizes and attaches its audio track.
+ */
+export function extractMusicRequest(code: string): CodeMusicRequest | null {
+  const match = code.match(/studio\.addMusic\s*\(\s*(['"`])([a-zA-Z0-9_-]+)\1(?:\s*,\s*\{([^}]*)\})?\s*\)/);
+  if (!match) return null;
+
+  const rawTheme = match[2].toLowerCase();
+  const theme = (VALID_MUSIC_THEMES.has(rawTheme) ? rawTheme : 'lofi') as CodeMusicRequest['theme'];
+  const optsBlock = match[3] || '';
+
+  const readNum = (key: string): number | undefined => {
+    const m = optsBlock.match(new RegExp(`${key}\\s*:\\s*(\\d+(?:\\.\\d+)?)`));
+    return m ? Number(m[1]) : undefined;
+  };
+
+  return {
+    theme,
+    bpm: readNum('bpm'),
+    volume: readNum('volume'),
+    fadeIn: readNum('fadeIn'),
+    fadeOut: readNum('fadeOut'),
+  };
+}
+
 export function generateAIInstructions(
   assets: ImportedAsset[],
   aspect: string,
@@ -466,6 +523,8 @@ ${assetSummary}
 - \`studio.addShape(type, { x, y, width, height, color, radius, rotation, opacity, start, duration, animation })\`
   - Supported \`type\`: \`'rect'\`, \`'roundRect'\`, \`'circle'\`
 - \`studio.addAudio(assetIndex, { start, duration, volume })\`
+- \`studio.addMusic(theme, { bpm, volume, fadeIn, fadeOut })\` — Auto-generates procedural background music synced to the clip!
+  - Supported \`theme\`: \`'lofi'\`, \`'synthwave'\`, \`'gaming'\`, \`'corporate'\`, \`'cinematic'\`, \`'minimal'\`
 - \`studio.setTransition(type, { start, duration, color })\`
   - Supported \`type\`: \`'crossfade'\`, \`'wipeRight'\`
 

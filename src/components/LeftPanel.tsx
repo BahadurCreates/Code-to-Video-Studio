@@ -1,6 +1,25 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  LuTriangleAlert,
+  LuBot,
+  LuCode,
+  LuEye,
+  LuFilm,
+  LuFolder,
+  LuMusic,
+  LuPencil,
+  LuPlay,
+  LuPlus,
+  LuShapes,
+  LuSparkles,
+  LuType,
+  LuUpload,
+  LuWrench,
+  LuX,
+  LuZap,
+} from 'react-icons/lu';
 import CodeEditor from '@/components/CodeEditor';
 import type {
   GeneratedAsset,
@@ -27,6 +46,7 @@ interface LeftPanelProps {
   onAddTextClip: () => void;
   onAddShapeClip: () => void;
   onGenerateBadgeAsset: () => void;
+  onOpenMusicGenerator: () => void;
   onInsertGenerated: (gen: GeneratedAsset) => void;
   onDeleteGenerated: (index: number) => void;
   onSaveCustomTemplate: () => void;
@@ -59,6 +79,7 @@ export default function LeftPanel({
   onAddTextClip,
   onAddShapeClip,
   onGenerateBadgeAsset,
+  onOpenMusicGenerator,
   onInsertGenerated,
   onDeleteGenerated,
   onSaveCustomTemplate,
@@ -75,8 +96,8 @@ export default function LeftPanel({
   const clipBannerText = !selectedClip
     ? 'No clip selected — apply code to create a new clip'
     : selectedClip.type === 'code'
-      ? `Editing Clip: "${selectedClip.name}" (${selectedClip.start.toFixed(1)}s – ${(selectedClip.start + selectedClip.duration).toFixed(1)}s)`
-      : `Selected "${selectedClip.name}" (${selectedClip.type}) — click '＋ New Clip' to add a code clip`;
+      ? `Editing: "${selectedClip.name}" (${selectedClip.start.toFixed(1)}s – ${(selectedClip.start + selectedClip.duration).toFixed(1)}s)`
+      : `Selected "${selectedClip.name}" (${selectedClip.type}) — click New Clip for code`;
 
   return (
     <aside className="left-panel">
@@ -85,19 +106,19 @@ export default function LeftPanel({
           className={`tab-btn${activeTab === 'mediaTab' ? ' active' : ''}`}
           onClick={() => setActiveTab('mediaTab')}
         >
-          📁 Assets
+          <LuFolder size={13} /> Assets
         </button>
         <button
           className={`tab-btn${activeTab === 'templatesTab' ? ' active' : ''}`}
           onClick={() => setActiveTab('templatesTab')}
         >
-          ✨ Templates
+          <LuSparkles size={13} /> Templates
         </button>
         <button
           className={`tab-btn${activeTab === 'codeTab' ? ' active' : ''}`}
           onClick={() => setActiveTab('codeTab')}
         >
-          ⚡ AI / JS Code
+          <LuCode size={13} /> AI / Code
         </button>
       </div>
 
@@ -106,7 +127,8 @@ export default function LeftPanel({
         <div className="asset-section-block">
           <div className="section-header">
             <h3>
-              📥 Imported Assets{' '}
+              <LuUpload size={13} color="#a5b4fc" />
+              Imported Assets{' '}
               <span id="importedAssetCount" className="count-pill">
                 {importedAssets.length}
               </span>
@@ -120,9 +142,11 @@ export default function LeftPanel({
             </button>
           </div>
           <label htmlFor="mediaUploadInput" className="upload-dropzone">
-            <span className="upload-title">➕ Import PNG, JPG, SVG, GIF, Video, Audio</span>
+            <span className="upload-title">
+              <LuPlus size={14} /> Import Media Files
+            </span>
             <span className="upload-sub">
-              Shared across all timeline clips (Asset 0, Asset 1...)
+              PNG, JPG, SVG, GIF, Video, Audio (Asset 0, Asset 1...)
             </span>
           </label>
           <input
@@ -158,7 +182,11 @@ export default function LeftPanel({
                         />
                       ) : (
                         <div className="asset-thumb">
-                          {asset.type === 'video' ? '🎞️' : '🎵'}
+                          {asset.type === 'video' ? (
+                            <LuFilm size={15} color="#60a5fa" />
+                          ) : (
+                            <LuMusic size={15} color="#2dd4bf" />
+                          )}
                         </div>
                       )}
                       <div className="asset-info-col">
@@ -175,32 +203,32 @@ export default function LeftPanel({
                     </div>
                     <div className="asset-actions">
                       <button
-                        className="btn small-btn secondary-btn"
+                        className="btn small-btn secondary-btn icon-only-btn"
                         title="Add to Timeline"
                         onClick={() => onAddImportedToTimeline(asset)}
                       >
-                        ＋
+                        <LuPlus size={12} />
                       </button>
                       <button
-                        className="btn small-btn secondary-btn"
+                        className="btn small-btn secondary-btn icon-only-btn"
                         title="Preview"
                         onClick={() => onPreviewAsset(asset)}
                       >
-                        👁
+                        <LuEye size={12} />
                       </button>
                       <button
-                        className="btn small-btn secondary-btn"
+                        className="btn small-btn secondary-btn icon-only-btn"
                         title="Rename"
                         onClick={() => onRenameAsset(index)}
                       >
-                        ✎
+                        <LuPencil size={12} />
                       </button>
                       <button
-                        className="btn small-btn secondary-btn"
+                        className="btn small-btn secondary-btn icon-only-btn"
                         title="Delete"
                         onClick={() => onDeleteImported(index)}
                       >
-                        ×
+                        <LuX size={12} />
                       </button>
                     </div>
                   </li>
@@ -213,7 +241,8 @@ export default function LeftPanel({
         <div className="asset-section-block">
           <div className="section-header">
             <h3>
-              ✨ Generated Assets{' '}
+              <LuSparkles size={13} color="#38bdf8" />
+              Quick Create & Generated{' '}
               <span id="generatedAssetCount" className="count-pill">
                 {generatedAssets.length}
               </span>
@@ -232,14 +261,14 @@ export default function LeftPanel({
               className="btn small-btn secondary-btn"
               onClick={onAddTextClip}
             >
-              ➕ Text
+              <LuType size={13} /> Add Text
             </button>
             <button
               id="addShapeClipBtn"
               className="btn small-btn secondary-btn"
               onClick={onAddShapeClip}
             >
-              ➕ Shape
+              <LuShapes size={13} /> Add Shape
             </button>
             <button
               id="generateBadgeAssetBtn"
@@ -247,7 +276,15 @@ export default function LeftPanel({
               title="Generate reusable graphic asset"
               onClick={onGenerateBadgeAsset}
             >
-              ⚡ Gen Graphic
+              <LuZap size={13} /> Gen Graphic
+            </button>
+            <button
+              id="generateMusicBtn"
+              className="btn small-btn primary-btn"
+              title="Generate theme-based background music with Web Audio"
+              onClick={onOpenMusicGenerator}
+            >
+              <LuMusic size={13} /> Gen Music
             </button>
           </div>
           <ul id="generatedAssetList" className="asset-list">
@@ -259,9 +296,13 @@ export default function LeftPanel({
                   <div className="asset-meta">
                     <div
                       className="asset-thumb"
-                      style={{ background: gen.color || '#4f46e5', color: '#fff' }}
+                      style={{
+                        background: gen.color || '#6366f1',
+                        color: '#fff',
+                        borderColor: 'rgba(255,255,255,0.2)',
+                      }}
                     >
-                      ⚡
+                      <LuZap size={14} />
                     </div>
                     <div className="asset-info-col">
                       <span className="asset-title" title={gen.name}>
@@ -274,18 +315,18 @@ export default function LeftPanel({
                   </div>
                   <div className="asset-actions">
                     <button
-                      className="btn small-btn secondary-btn"
+                      className="btn small-btn secondary-btn icon-only-btn"
                       title="Insert onto Timeline"
                       onClick={() => onInsertGenerated(gen)}
                     >
-                      ＋
+                      <LuPlus size={12} />
                     </button>
                     <button
-                      className="btn small-btn secondary-btn"
+                      className="btn small-btn secondary-btn icon-only-btn"
                       title="Remove"
                       onClick={() => onDeleteGenerated(index)}
                     >
-                      ×
+                      <LuX size={12} />
                     </button>
                   </div>
                 </li>
@@ -301,14 +342,16 @@ export default function LeftPanel({
         className={`tab-content${activeTab === 'templatesTab' ? ' active' : ''}`}
       >
         <div className="section-header">
-          <h3>Motion Templates</h3>
+          <h3>
+            <LuSparkles size={13} color="#a5b4fc" /> Motion Templates
+          </h3>
           <button
             id="saveCustomTemplateBtn"
             className="btn small-btn primary-btn"
             title="Save current timeline & code as template"
             onClick={onSaveCustomTemplate}
           >
-            ＋ Save Current
+            <LuPlus size={12} /> Save Current
           </button>
         </div>
         <p className="panel-hint">
@@ -331,6 +374,7 @@ export default function LeftPanel({
       {/* TAB 3: AI / JS CODE */}
       <div id="codeTab" className={`tab-content${activeTab === 'codeTab' ? ' active' : ''}`}>
         <div className="clip-code-banner" id="activeCodeClipBanner">
+          <LuCode size={13} />
           <span id="activeCodeClipLabel">{clipBannerText}</span>
         </div>
         <div className="code-toolbar">
@@ -340,7 +384,7 @@ export default function LeftPanel({
             title="Save code to selected clip or create a new clip"
             onClick={() => onApplyCode(false)}
           >
-            ▶ Apply to Clip
+            <LuPlay size={12} /> Apply to Clip
           </button>
           <button
             id="createNewCodeClipBtn"
@@ -348,7 +392,7 @@ export default function LeftPanel({
             title="Create a brand-new independent timeline clip from this code"
             onClick={() => onApplyCode(true)}
           >
-            ＋ New Clip
+            <LuPlus size={12} /> New Clip
           </button>
           <button
             id="copyAiPromptBtn"
@@ -356,7 +400,7 @@ export default function LeftPanel({
             title="Copy exact API & asset rules for AI"
             onClick={onCopyAiPrompt}
           >
-            📋 AI Prompt
+            <LuBot size={12} /> AI Prompt
           </button>
           {showAutoFix && (
             <button
@@ -365,7 +409,7 @@ export default function LeftPanel({
               title="Automatically repair common syntax/API issues"
               onClick={onAutoFixCode}
             >
-              🔧 Auto-Fix
+              <LuWrench size={12} /> Auto-Fix
             </button>
           )}
         </div>
@@ -388,13 +432,15 @@ export default function LeftPanel({
         {validatorErrors.length > 0 && (
           <div id="validatorBox" className="validator-box">
             <div className="validator-header">
-              <strong id="validatorTitle">⚠️ Code Validation</strong>
+              <strong id="validatorTitle">
+                <LuTriangleAlert size={13} /> Code Validation
+              </strong>
               <button
                 id="closeValidatorBtn"
                 className="btn-icon-sm"
                 onClick={onCloseValidator}
               >
-                &times;
+                <LuX size={14} />
               </button>
             </div>
             <ul id="validatorList" className="validator-list">

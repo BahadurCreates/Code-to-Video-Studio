@@ -56,6 +56,12 @@ const STUDIO_COMPLETIONS = [
     info: 'Registers an audio asset for playback.',
   },
   {
+    label: 'studio.addMusic',
+    type: 'method',
+    detail: '(theme, { bpm, volume, fadeIn, fadeOut })',
+    info: "Auto-generates background music: 'lofi' | 'synthwave' | 'gaming' | 'corporate' | 'cinematic' | 'minimal'",
+  },
+  {
     label: 'studio.setTransition',
     type: 'method',
     detail: '(type, opts)',

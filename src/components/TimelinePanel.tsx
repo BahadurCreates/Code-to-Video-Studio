@@ -1,15 +1,27 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import {
+  LuCode,
+  LuCopy,
+  LuFilm,
+  LuImage,
+  LuMusic,
+  LuScissors,
+  LuSparkles,
+  LuTrash2,
+  LuType,
+  LuZoomIn,
+} from 'react-icons/lu';
 import type { ImportedAsset, TimelineClip, TrackType } from '@/types/studio';
 
-const TRACKS: { id: TrackType; label: string }[] = [
-  { id: 'code', label: '⚡ Code Clips' },
-  { id: 'text', label: '🔤 Text Track' },
-  { id: 'motion', label: '✨ Motion / Shape' },
-  { id: 'image', label: '🖼️ Image Track' },
-  { id: 'video', label: '🎞️ Video Track' },
-  { id: 'audio', label: '🎵 Audio Track' },
+const TRACKS: { id: TrackType; label: string; icon: React.ReactNode }[] = [
+  { id: 'code', label: 'Code Clips', icon: <LuCode size={13} color="#38bdf8" /> },
+  { id: 'text', label: 'Text Track', icon: <LuType size={13} color="#fbbf24" /> },
+  { id: 'motion', label: 'Motion / Shape', icon: <LuSparkles size={13} color="#a5b4fc" /> },
+  { id: 'image', label: 'Image Track', icon: <LuImage size={13} color="#c084fc" /> },
+  { id: 'video', label: 'Video Track', icon: <LuFilm size={13} color="#60a5fa" /> },
+  { id: 'audio', label: 'Audio Track', icon: <LuMusic size={13} color="#2dd4bf" /> },
 ];
 
 const VISUAL_TRACKS: TrackType[] = ['code', 'text', 'motion', 'image', 'video'];
@@ -40,7 +52,7 @@ function ClipWaveform({ width, waveform }: { width: number; waveform: number[] }
       ref={ref}
       className="clip-waveform"
       width={Math.max(20, Math.floor(width))}
-      height={29}
+      height={28}
     />
   );
 }
@@ -114,9 +126,9 @@ export default function TimelinePanel({
     if (!ctx) return;
 
     ctx.clearRect(0, 0, totalWidth, rulerCanvas.height);
-    ctx.fillStyle = '#0d121d';
+    ctx.fillStyle = 'rgba(9, 14, 26, 0.9)';
     ctx.fillRect(0, 0, totalWidth, rulerCanvas.height);
-    ctx.strokeStyle = '#334155';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
     ctx.fillStyle = '#94a3b8';
     ctx.font = '10px monospace';
 
@@ -214,7 +226,7 @@ export default function TimelinePanel({
             title="Split Selected Clip at Playhead (S)"
             onClick={onSplit}
           >
-            ✂️ Split
+            <LuScissors size={13} /> Split
           </button>
           <button
             id="duplicateClipBtn"
@@ -222,7 +234,7 @@ export default function TimelinePanel({
             title="Duplicate Selected Clip (Ctrl+D)"
             onClick={onDuplicate}
           >
-            📋 Duplicate
+            <LuCopy size={13} /> Duplicate
           </button>
           <button
             id="deleteClipBtn"
@@ -230,15 +242,19 @@ export default function TimelinePanel({
             title="Delete Selected Clip (Del)"
             onClick={onDelete}
           >
-            🗑️ Delete
+            <LuTrash2 size={13} /> Delete
           </button>
           <span className="tl-hint">
-            Select clip to load its JS code • Click empty track area to deselect
+            Select a clip to edit its properties or code • Click empty space to deselect
           </span>
         </div>
         <div className="tl-tools-right">
-          <label htmlFor="timelineZoomInput" className="toolbar-label">
-            Zoom:
+          <label
+            htmlFor="timelineZoomInput"
+            className="toolbar-label"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+          >
+            <LuZoomIn size={13} /> Zoom
           </label>
           <input
             type="range"
@@ -256,7 +272,8 @@ export default function TimelinePanel({
           <div className="ruler-corner">Tracks</div>
           {TRACKS.map((t) => (
             <div key={t.id} className="track-label" data-track={t.id}>
-              {t.label}
+              {t.icon}
+              <span>{t.label}</span>
             </div>
           ))}
         </div>

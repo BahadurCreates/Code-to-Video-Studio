@@ -1,6 +1,12 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import {
+  LuGauge,
+  LuPause,
+  LuPlay,
+  LuSkipBack,
+} from 'react-icons/lu';
 import Scrubber from '@/components/Scrubber';
 import { hitTestDetailed } from '@/lib/renderer';
 import type { AspectRatio, ResizeCorner } from '@/types/studio';
@@ -191,19 +197,20 @@ export default function PreviewCanvas({
         <div className="transport-left">
           <button
             id="skipStartBtn"
-            className="btn icon-btn secondary-btn"
+            className="btn secondary-btn small-btn icon-only-btn"
             title="Jump to Start"
             onClick={onSkipStart}
           >
-            ⏮
+            <LuSkipBack size={14} />
           </button>
           <button
             id="playPauseBtn"
-            className="btn icon-btn primary-btn"
+            className="btn primary-btn small-btn"
             title="Play / Pause (Space)"
             onClick={onTogglePlay}
           >
-            {isPlaying ? '⏸ Pause' : '▶ Play'}
+            {isPlaying ? <LuPause size={14} /> : <LuPlay size={14} />}
+            {isPlaying ? 'Pause' : 'Play'}
           </button>
           <span className="timecode-box">
             <span id="currentTimeLabel">{currentTimeLabel}</span> /{' '}
@@ -212,8 +219,12 @@ export default function PreviewCanvas({
         </div>
 
         <div className="transport-right">
-          <span className="toolbar-label" title="Adjust animation speed to sync with audio">
-            ⚡ Anim Speed:
+          <span
+            className="toolbar-label"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            title="Adjust animation speed to sync with audio"
+          >
+            <LuGauge size={13} /> Speed:
           </span>
           <Scrubber
             value={globalAnimSpeed}
@@ -226,7 +237,7 @@ export default function PreviewCanvas({
             onChange={onGlobalAnimSpeedChange}
           />
           <div className="divider-v" />
-          <span className="toolbar-label">Timeline (s):</span>
+          <span className="toolbar-label">Timeline:</span>
           <Scrubber
             value={projectDuration}
             min={1}
