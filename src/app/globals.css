@@ -513,6 +513,14 @@ font-size: 11px;
 color: var(--text-secondary);
 }
 
+.codemirror-wrapper {
+display: flex;
+flex-direction: column;
+flex: 1;
+min-height: 190px;
+overflow: hidden;
+}
+
 .code-editor {
 flex: 1;
 min-height: 180px;
